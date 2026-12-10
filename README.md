@@ -48,7 +48,7 @@ Time from standing up to locked screen: **about 4 s on AC, about 5–6 s on batt
 ## Install
 
 ```sh
-git clone <this repo> && cd Safe Lock
+git clone https://github.com/Vjex/SafeLock.git && cd SafeLock
 ./scripts/make-cert.sh     # once: creates a local "SeatLock Dev" signing certificate
 make install               # builds, signs, copies to /Applications and launches
 ```
