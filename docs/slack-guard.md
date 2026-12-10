@@ -16,7 +16,7 @@ not lock on absence in this mode; it only checks the face when Slack is used.
 
 Default Slack Guard only checks on the triggers above. If the owner leaves with Slack already in
 front and someone reads it without touching anything (or within 30 s), nothing happens. The
-welcome banner shows a red "ZAROORI" box about this while the option below is off.
+welcome banner shows a red "⚠️ IMPORTANT" box about this while the option below is off.
 
 **Keep checking while Slack is open** (`Settings.slackGuardWatchWhileOpen`, default off):
 `reconcileSlackWatch()` runs after every state-machine event (so every 1 s tick) and on every

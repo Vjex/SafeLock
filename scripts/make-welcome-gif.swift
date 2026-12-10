@@ -80,7 +80,7 @@ func scene(at time: Double) -> (actors: [Actor], bubbles: [Bubble], laptopBadge:
     case ..<1.2:
         actors.append(Actor(emoji: "🧑‍💻", centerX: seatX, size: 58))
         if time > 0.3 {
-            bubbles.append(Bubble(text: "Chai break! ☕", anchorX: seatX, anchorY: bubbleY, isAlert: false))
+            bubbles.append(Bubble(text: "Coffee break! ☕", anchorX: seatX, anchorY: bubbleY, isAlert: false))
         }
     case ..<2.2:
         let walkX = interpolate(seatX, offstageX, progress(time, from: 1.2, to: 2.2))
@@ -90,10 +90,10 @@ func scene(at time: Double) -> (actors: [Actor], bubbles: [Bubble], laptopBadge:
         actors.append(Actor(emoji: "🥷", centerX: sneakX, size: 56))
     case ..<3.9:
         actors.append(Actor(emoji: "🥷", centerX: intruderX, size: 56))
-        bubbles.append(Bubble(text: "Slack kholta hoon… 😈", anchorX: intruderX, anchorY: bubbleY, isAlert: false))
+        bubbles.append(Bubble(text: "Let me open Slack… 😈", anchorX: intruderX, anchorY: bubbleY, isAlert: false))
     case ..<4.7:
         actors.append(Actor(emoji: "🥷", centerX: intruderX, size: 56))
-        bubbles.append(Bubble(text: "👀 Tum boss nahi ho!", anchorX: laptopCenterX, anchorY: bubbleY, isAlert: false))
+        bubbles.append(Bubble(text: "👀 You're not the boss!", anchorX: laptopCenterX, anchorY: bubbleY, isAlert: false))
     case ..<5.4:
         actors.append(Actor(emoji: "😱", centerX: intruderX, size: 52))
         bubbles.append(Bubble(text: "Instant lock! Nice try ❌", anchorX: laptopCenterX, anchorY: bubbleY, isAlert: true))

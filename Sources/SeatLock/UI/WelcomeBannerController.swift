@@ -89,40 +89,40 @@ final class WelcomeBannerController: NSObject, NSWindowDelegate {
         let isSlackGuard = settings.profileKind == .slackGuard
         if isSlackGuard {
             let watchText = settings.slackGuardWatchWhileOpen
-                ? " Slack khula rahe tab tak lagatar check bhi ON hai 👀"
+                ? " It also keeps an eye out while Slack stays open 👀"
                 : ""
             highlightsStack.addArrangedSubview(Self.highlightRow(
-                emoji: "🛡️", title: "Slack Guard ON hai (default mode)",
-                text: "Slack khulte hi Safe Lock check karega ki aap hi ho. Koi aur hua → Mac turant lock." + watchText))
+                emoji: "🛡️", title: "Slack Guard is ON (default mode)",
+                text: "Every time Slack opens, Safe Lock checks it's really you. Someone else? Instant lock." + watchText))
             highlightsStack.addArrangedSubview(Self.highlightRow(
-                emoji: "🚶", title: "Seat chhodte hi apne aap lock chahiye?",
-                text: "Settings → Modes → Auto Lock (smart). Battery ke hisaab se \(ProfileKind.allCases.count) modes hain."))
+                emoji: "🚶", title: "Want it to lock when you walk away?",
+                text: "Settings → Modes → Auto Lock (smart). \(ProfileKind.allCases.count) modes, so your battery stays happy."))
         } else {
             highlightsStack.addArrangedSubview(Self.highlightRow(
                 emoji: "🛡️", title: "Default mode: Slack Guard",
-                text: "Slack khulte hi check karta hai ki aap hi ho, koi aur hua → turant lock. Abhi aap \(settings.profileKind.title) use kar rahe ho."))
-            let switchButton = NSButton(title: "🛡️ Slack Guard pe switch karo", target: self, action: #selector(switchToSlackGuard))
+                text: "Checks it's you whenever Slack opens; anyone else gets locked out. Right now you're using \(settings.profileKind.title)."))
+            let switchButton = NSButton(title: "🛡️ Switch to Slack Guard", target: self, action: #selector(switchToSlackGuard))
             switchButton.bezelStyle = .rounded
             highlightsStack.addArrangedSubview(Self.indentedForHighlight(switchButton))
             highlightsStack.addArrangedSubview(Self.highlightRow(
-                emoji: "🚶", title: "Abhi: Auto Lock ON, seat chhodte hi Mac lock",
-                text: "Mode: \(settings.profileKind.title). Badalna ho to: Settings → Modes."))
+                emoji: "🚶", title: "Auto Lock is ON: walk away, Mac locks",
+                text: "Mode: \(settings.profileKind.title). Change it any time in Settings → Modes."))
         }
         if schedule.isAlwaysActive {
             highlightsStack.addArrangedSubview(Self.highlightRow(
-                emoji: "⏰", title: "Always on (24×7)",
-                text: "Sirf office time pe chalana ho to Settings → Schedule."))
+                emoji: "⏰", title: "On duty 24×7",
+                text: "Only need it during office hours? Settings → Schedule."))
         } else {
             highlightsStack.addArrangedSubview(Self.highlightRow(
-                emoji: "⏰", title: "Sirf office time: \(schedule.summary)",
-                text: "Baaki time camera off, battery full. Time badlo ya \"Always\" chuno: Settings → Schedule."))
+                emoji: "⏰", title: "Office hours only: \(schedule.summary)",
+                text: "After hours the camera rests and your battery smiles. Change the hours or pick \"Always\" in Settings → Schedule."))
         }
         if isSlackGuard, !isFaceRegistered() {
             let step = settings.hasCompletedFirstRun
                 ? "Settings → Slack Guard → Register / Update My Face."
-                : "OK dabao, agli window mein Step 1 \"Start\" karo."
+                : "Click OK, then press Start in Step 1 of the next window."
             highlightsStack.addArrangedSubview(Self.highlightRow(
-                emoji: "👤", title: "Pehle apna chehra register karo", text: step))
+                emoji: "👤", title: "First, let Safe Lock meet your face", text: step))
         }
         disclaimerStack.isHidden = !(isSlackGuard && !settings.slackGuardWatchWhileOpen)
     }
@@ -134,14 +134,14 @@ final class WelcomeBannerController: NSObject, NSWindowDelegate {
     }
 
     private static func makeDisclaimer() -> NSStackView {
-        let titleLabel = NSTextField(labelWithString: "⚠️ ZAROORI: dhyan se padho")
+        let titleLabel = NSTextField(labelWithString: "⚠️ IMPORTANT: please read this")
         titleLabel.font = .systemFont(ofSize: 14, weight: .heavy)
         titleLabel.textColor = .systemRed
-        let bodyLabel = NSTextField(wrappingLabelWithString: "Slack Guard sirf tab check karta hai jab Slack FRONT pe aata hai (ya 30 s baad koi type kare). Agar aap Slack khula chhod ke gaye aur koi aake chupchaap padhne lage, to Mac lock NAHI hoga.")
+        let bodyLabel = NSTextField(wrappingLabelWithString: "Slack Guard checks only when Slack comes to the FRONT (or when someone types in Slack after 30 s away). If you leave Slack open and someone quietly reads it, your Mac will NOT lock.")
         bodyLabel.font = .systemFont(ofSize: 12, weight: .medium)
         bodyLabel.isSelectable = false
         bodyLabel.preferredMaxLayoutWidth = innerWidth - 28
-        let fixLabel = NSTextField(wrappingLabelWithString: "Fix: Settings → Slack Guard → \"Keep checking while Slack is open\" ON karo, ya Auto Lock mode chuno.")
+        let fixLabel = NSTextField(wrappingLabelWithString: "Fix: turn on Settings → Slack Guard → \"Keep checking while Slack is open\", or use an Auto Lock mode.")
         fixLabel.font = .systemFont(ofSize: 12, weight: .bold)
         fixLabel.isSelectable = false
         fixLabel.preferredMaxLayoutWidth = innerWidth - 28
@@ -202,14 +202,14 @@ final class WelcomeBannerController: NSObject, NSWindowDelegate {
         background.state = .active
 
         let heroView = Self.makeHeroView()
-        let titleLabel = label("Ab aapki security, hamari zimmedari! 😎", font: .systemFont(ofSize: 22, weight: .heavy))
+        let titleLabel = label("Your Mac just got a bodyguard 😎", font: .systemFont(ofSize: 22, weight: .heavy))
         let bodyLabel = label(
-            "Ab koi aapke Slack se \"Party meri taraf se 🎉\" nahi bhej payega.",
+            "Nobody can post \"Drinks are on me! 🎉\" from your Slack anymore.",
             font: .systemFont(ofSize: 15, weight: .medium))
         bodyLabel.textColor = .secondaryLabelColor
 
         let tagline = label(
-            "Camera sirf dekhta hai ki aap ho ya nahi. Na photo, na video, na gossip. 🤐",
+            "The camera only checks if it's you. No photos, no videos, no gossip. 🤐",
             font: .systemFont(ofSize: 14, weight: .semibold))
         tagline.textColor = .controlAccentColor
         tagline.translatesAutoresizingMaskIntoConstraints = false
@@ -238,7 +238,7 @@ final class WelcomeBannerController: NSObject, NSWindowDelegate {
         highlights.translatesAutoresizingMaskIntoConstraints = false
 
         let disclaimer = Self.makeDisclaimer()
-        let checkbox = NSButton(checkboxWithTitle: "Dobara mat dikhana (Settings → General se wapas)", target: nil, action: nil)
+        let checkbox = NSButton(checkboxWithTitle: "Don't show this again (undo in Settings → General)", target: nil, action: nil)
 
         let settingsButton = NSButton(title: "⚙️ Settings", target: self, action: #selector(closeAndOpenSettings))
         settingsButton.bezelStyle = .rounded

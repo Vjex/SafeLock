@@ -112,8 +112,8 @@ final class UpdateWindowController: NSObject, NSWindowDelegate {
         iconLabel.stringValue = isMandatory ? "⚠️" : "🚀"
         titleLabel.stringValue = isMandatory ? "Update required: Safe Lock \(manifest.latestVersion)" : "Safe Lock \(manifest.latestVersion) is available"
         subtitleLabel.stringValue = isMandatory
-            ? "Ye update zaroori hai. Aapke paas \(UpdateChecker.currentVersion) hai, ise chalane ke liye update karna padega."
-            : "Naya version aa gaya! 🎉 Aapke paas \(UpdateChecker.currentVersion) hai."
+            ? "This one is a must. You have \(UpdateChecker.currentVersion); update to keep Safe Lock working."
+            : "A fresh version just landed! 🎉 You have \(UpdateChecker.currentVersion)."
         notesLabel.stringValue = manifest.releaseNotes ?? ""
         notesLabel.isHidden = (manifest.releaseNotes ?? "").isEmpty
         progressBar.isHidden = true
