@@ -69,10 +69,17 @@ final class FaceIdentity {
     private let minimumFaceHeight: CGFloat = 0.08
     private let storageURL: URL
 
-    init() {
-        let supportDirectory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("SeatLock", isDirectory: true)
-        storageURL = supportDirectory.appendingPathComponent("owner-face-prints.data")
+    static let defaultStorageURL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("SeatLock", isDirectory: true)
+        .appendingPathComponent("owner-face-prints.data")
+
+    private static let archiveClasses: [AnyClass] = [
+        NSArray.self, NSDictionary.self, NSString.self, NSNumber.self, NSValue.self, NSData.self, NSUUID.self,
+        VNFeaturePrintObservation.self,
+    ]
+
+    init(storageURL: URL = FaceIdentity.defaultStorageURL) {
+        self.storageURL = storageURL
         load()
     }
 
@@ -169,7 +176,8 @@ final class FaceIdentity {
 
     private func load() {
         guard let data = try? Data(contentsOf: storageURL),
-              let prints = try? NSKeyedUnarchiver.unarchivedArrayOfObjects(ofClass: VNFeaturePrintObservation.self, from: data) else { return }
+              let decoded = try? NSKeyedUnarchiver.unarchivedObject(ofClasses: Self.archiveClasses, from: data) as? [Any] else { return }
+        let prints = decoded.compactMap { item in item as? VNFeaturePrintObservation }
         ownerPrints = prints
         baselineDistance = Self.baseline(for: prints)
     }
