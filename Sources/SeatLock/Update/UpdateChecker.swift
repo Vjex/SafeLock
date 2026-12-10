@@ -72,8 +72,8 @@ enum UpdateError: LocalizedError {
 }
 
 final class UpdateChecker {
-    static let defaultManifestURL = URL(string: "https://github.com/Vjex/SeatLock/releases/latest/download/update.json")!
-    static let releasesPageURL = URL(string: "https://github.com/Vjex/SeatLock/releases/latest")!
+    static let defaultManifestURL = URL(string: "https://github.com/Vjex/SafeLock/releases/latest/download/update.json")!
+    static let releasesPageURL = URL(string: "https://github.com/Vjex/SafeLock/releases/latest")!
 
     static var currentVersion: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"

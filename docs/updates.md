@@ -5,13 +5,13 @@ login, public-link quirks, and file IDs that change). Every release has three as
 `SafeLock-<version>.dmg`, the same file as `SafeLock.dmg`, and `update.json`.
 
 Share this link; it always downloads the newest release because the asset name never changes:
-https://github.com/Vjex/SeatLock/releases/latest/download/SafeLock.dmg
+https://github.com/Vjex/SafeLock/releases/latest/download/SafeLock.dmg
 
 ```json
 {
   "latestVersion": "0.5.0",
   "minimumVersion": "0.0.0",
-  "downloadURL": "https://github.com/Vjex/SeatLock/releases/download/v0.5.0/SafeLock-0.5.0.dmg",
+  "downloadURL": "https://github.com/Vjex/SafeLock/releases/download/v0.5.0/SafeLock-0.5.0.dmg",
   "releaseNotes": "• …"
 }
 ```

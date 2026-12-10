@@ -1,7 +1,7 @@
 #!/bin/zsh
 set -euo pipefail
 
-REPOSITORY="Vjex/SeatLock"
+REPOSITORY="Vjex/SafeLock"
 VERSION="$(tr -d '[:space:]' < VERSION)"
 RELEASE_NOTES="${1:-Safe Lock $VERSION}"
 DMG="build/SafeLock-$VERSION.dmg"

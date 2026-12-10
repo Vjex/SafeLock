@@ -256,7 +256,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
             showBannerButton,
             Self.separator(),
             NSButton(title: "Check for Updates…", target: self, action: #selector(checkUpdatesNow)),
-            Self.note("Safe Lock checks for a new version every time it opens (it downloads a small update.json from github.com/Vjex/SeatLock). Required updates must be installed; optional ones can be skipped."),
+            Self.note("Safe Lock checks for a new version every time it opens (it downloads a small update.json from github.com/Vjex/SafeLock). Required updates must be installed; optional ones can be skipped."),
             Self.separator(),
             Self.note("Safe Lock \(version) · Everything runs on this Mac. No frames are saved or sent anywhere."),
         ]

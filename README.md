@@ -66,16 +66,16 @@ prompt — choose "Always Allow". If you have an Apple Development certificate, 
 
 ### Updates (automatic check on every launch)
 
-Safe Lock reads `https://github.com/Vjex/SeatLock/releases/latest/download/update.json` each time
+Safe Lock reads `https://github.com/Vjex/SafeLock/releases/latest/download/update.json` each time
 it opens (and on reopen, at most every 10 min). Versions below `minimumVersion` get a **required**
 update (Update Now or Quit); otherwise a newer `latestVersion` is **optional** (Update Now / Later /
 Skip This Version). Update Now downloads the DMG, checks it is signed with the same certificate as
 the running app, replaces the app and restarts it. Menu bar → *Check for Updates…* checks on demand.
 
 **Download link that always gives the newest version:**
-https://github.com/Vjex/SeatLock/releases/latest/download/SafeLock.dmg
+https://github.com/Vjex/SafeLock/releases/latest/download/SafeLock.dmg
 
-Publishing a new version (public download page: https://github.com/Vjex/SeatLock/releases):
+Publishing a new version (public download page: https://github.com/Vjex/SafeLock/releases):
 
 ```sh
 echo 0.5.1 > VERSION                       # bump, commit, push
@@ -306,6 +306,6 @@ scripts/      make-cert.sh
 No frame is stored or transmitted. For Slack Guard, a face *fingerprint* (Apple Vision feature-print
 numbers, not an image) is kept in `~/Library/Application Support/SeatLock/owner-face-prints.data`;
 Settings → Slack Guard → *Forget My Face* deletes it. The only network access is the update check
-(`update.json` from github.com/Vjex/SeatLock releases, plus the DMG if you choose to update); nothing
+(`update.json` from github.com/Vjex/SafeLock releases, plus the DMG if you choose to update); nothing
 about you or the camera is sent. The camera LED shows whenever
 the camera is active. Pause from the menu bar turns the camera off immediately.
