@@ -102,3 +102,47 @@ final class CalibrationPositionTests: XCTestCase {
         XCTAssertNil(decoded.positions)
     }
 }
+
+final class LaunchCooldownTests: XCTestCase {
+    func testLaunchIsReadyInTwoSecondsButUnlockKeepsFullCooldown() {
+        let configuration = ResolvedProfile.gated.configuration(windowOverride: nil, inputOnlyLockAfter: 120)
+        var launchedMachine = PresenceStateMachine(configuration: configuration)
+        _ = launchedMachine.handle(.launched(now: 100))
+        XCTAssertEqual(launchedMachine.phase, .cooldown(until: 102))
+        _ = launchedMachine.handle(.tick(now: 102, idleSeconds: 0))
+        XCTAssertEqual(launchedMachine.phase, .watching)
+
+        var unlockedMachine = PresenceStateMachine(configuration: configuration)
+        _ = unlockedMachine.handle(.screenUnlocked(now: 100))
+        XCTAssertEqual(unlockedMachine.phase, .cooldown(until: 100 + configuration.cooldown))
+    }
+}
+
+final class UpdateDecisionTests: XCTestCase {
+    private func manifest(latest: String, minimum: String) -> UpdateManifest {
+        UpdateManifest(latestVersion: latest, minimumVersion: minimum,
+                       downloadURL: URL(string: "https://example.com/SafeLock.dmg")!, releaseNotes: nil)
+    }
+
+    func testVersionsCompareNumericallyNotAlphabetically() {
+        XCTAssertTrue(AppVersion("0.4.1") < AppVersion("0.10.0"))
+        XCTAssertTrue(AppVersion("0.5") == AppVersion("0.5.0"))
+        XCTAssertFalse(AppVersion("1.0.0") < AppVersion("0.9.9"))
+    }
+
+    func testBelowMinimumIsMandatoryEvenIfSkipped() {
+        let decision = UpdateDecision.decide(currentVersion: "0.4.1", manifest: manifest(latest: "0.6.0", minimum: "0.5.0"), skippedVersion: "0.6.0")
+        XCTAssertEqual(decision, .mandatory(manifest(latest: "0.6.0", minimum: "0.5.0")))
+    }
+
+    func testNewerButAboveMinimumIsOptionalUnlessSkipped() {
+        let available = manifest(latest: "0.6.0", minimum: "0.4.0")
+        XCTAssertEqual(UpdateDecision.decide(currentVersion: "0.5.0", manifest: available, skippedVersion: nil), .optional(available))
+        XCTAssertEqual(UpdateDecision.decide(currentVersion: "0.5.0", manifest: available, skippedVersion: "0.6.0"), .upToDate)
+    }
+
+    func testSameOrNewerIsUpToDate() {
+        XCTAssertEqual(UpdateDecision.decide(currentVersion: "0.6.0", manifest: manifest(latest: "0.6.0", minimum: "0.6.0"), skippedVersion: nil), .upToDate)
+        XCTAssertEqual(UpdateDecision.decide(currentVersion: "0.7.0", manifest: manifest(latest: "0.6.0", minimum: "0.5.0"), skippedVersion: nil), .upToDate)
+    }
+}

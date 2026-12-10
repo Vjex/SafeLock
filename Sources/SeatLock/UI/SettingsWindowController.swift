@@ -7,6 +7,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     private let openCalibration: () -> Void
     private let showWelcomeBanner: () -> Void
     private let refreshStatusItem: () -> Void
+    private let checkForUpdates: () -> Void
 
     private var window: NSWindow?
     private var modeButtons: [ProfileKind: NSButton] = [:]
@@ -34,13 +35,14 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
 
     init(coordinator: PresenceCoordinator, settings: Settings, eventLog: EventLog,
          openCalibration: @escaping () -> Void, showWelcomeBanner: @escaping () -> Void,
-         refreshStatusItem: @escaping () -> Void) {
+         refreshStatusItem: @escaping () -> Void, checkForUpdates: @escaping () -> Void) {
         self.coordinator = coordinator
         self.settings = settings
         self.eventLog = eventLog
         self.openCalibration = openCalibration
         self.showWelcomeBanner = showWelcomeBanner
         self.refreshStatusItem = refreshStatusItem
+        self.checkForUpdates = checkForUpdates
         super.init()
     }
 
@@ -253,6 +255,9 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
             bannerCheckbox,
             showBannerButton,
             Self.separator(),
+            NSButton(title: "Check for Updates…", target: self, action: #selector(checkUpdatesNow)),
+            Self.note("Safe Lock checks for a new version every time it opens (it downloads a small update.json from github.com/Vjex/SeatLock). Required updates must be installed; optional ones can be skipped."),
+            Self.separator(),
             Self.note("Safe Lock \(version) · Everything runs on this Mac. No frames are saved or sent anywhere."),
         ]
     }
@@ -402,6 +407,10 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
 
     @objc private func toggleWelcomeBanner(_ sender: NSButton) {
         settings.showWelcomeBanner = sender.state == .on
+    }
+
+    @objc private func checkUpdatesNow() {
+        checkForUpdates()
     }
 
     @objc private func showBannerNow() {

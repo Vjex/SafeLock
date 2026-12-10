@@ -8,10 +8,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var calibrationWindowController: CalibrationWindowController!
     private var welcomeBannerController: WelcomeBannerController!
     private var settingsWindowController: SettingsWindowController!
+    private var updateWindowController: UpdateWindowController!
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         coordinator = PresenceCoordinator(settings: settings, eventLog: eventLog)
         calibrationWindowController = CalibrationWindowController(coordinator: coordinator)
+        updateWindowController = UpdateWindowController(settings: settings, eventLog: eventLog)
         welcomeBannerController = WelcomeBannerController(
             settings: settings,
             isFaceRegistered: { [weak self] in self?.coordinator.faceIdentity.isEnrolled ?? false },
@@ -24,24 +26,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             coordinator: coordinator, settings: settings, eventLog: eventLog,
             openCalibration: { [weak self] in self?.calibrationWindowController.open() },
             showWelcomeBanner: { [weak self] in self?.welcomeBannerController.show() },
-            refreshStatusItem: { [weak self] in self?.statusItemController.refresh() })
+            refreshStatusItem: { [weak self] in self?.statusItemController.refresh() },
+            checkForUpdates: { [weak self] in self?.updateWindowController.checkManually() })
         statusItemController = StatusItemController(
             coordinator: coordinator, settings: settings, eventLog: eventLog,
             openCalibration: { [weak self] in self?.calibrationWindowController.open() },
-            openSettings: { [weak self] in self?.settingsWindowController.open() })
+            openSettings: { [weak self] in self?.settingsWindowController.open() },
+            checkForUpdates: { [weak self] in self?.updateWindowController.checkManually() })
         coordinator.onStateChanged = { [weak self] in self?.statusItemController.refresh() }
         coordinator.start()
         LaunchAtLogin.enableByDefaultOnce(settings: settings, eventLog: eventLog)
+        updateWindowController.checkAutomatically()
         welcomeBannerController.showIfEnabled { [weak self] in
             guard let self else { return }
             warnIfScreenLockIsDelayed()
             if !settings.hasCompletedFirstRun {
                 calibrationWindowController.open()
             }
+            updateWindowController.markStartupFlowFinished()
         }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        updateWindowController.checkAutomatically()
         if settings.showWelcomeBanner {
             welcomeBannerController.show()
         }

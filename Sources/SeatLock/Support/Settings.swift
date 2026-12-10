@@ -77,6 +77,7 @@ final class Settings {
         static let slackGuardStrictness = "slackGuardStrictness"
         static let slackGuardWatchWhileOpen = "slackGuardWatchWhileOpen"
         static let hasAppliedLaunchAtLoginDefault = "hasAppliedLaunchAtLoginDefault"
+        static let skippedUpdateVersion = "skippedUpdateVersion"
     }
 
     var pinnedCameraID: String? {
@@ -166,6 +167,11 @@ final class Settings {
     var hasAppliedLaunchAtLoginDefault: Bool {
         get { defaults.bool(forKey: Key.hasAppliedLaunchAtLoginDefault) }
         set { defaults.set(newValue, forKey: Key.hasAppliedLaunchAtLoginDefault) }
+    }
+
+    var skippedUpdateVersion: String? {
+        get { defaults.string(forKey: Key.skippedUpdateVersion) }
+        set { defaults.set(newValue, forKey: Key.skippedUpdateVersion) }
     }
 
     var hasCompletedFirstRun: Bool {

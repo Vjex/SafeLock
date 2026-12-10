@@ -6,7 +6,7 @@ APP           := $(BUILD_DIR)/$(DISPLAY_NAME).app
 INSTALLED_APP := /Applications/$(DISPLAY_NAME).app
 LEGACY_APP    := /Applications/SeatLock.app
 SIGN_IDENTITY ?= SeatLock Dev
-VERSION       ?= 0.1.0
+VERSION       ?= $(shell cat VERSION)
 DMG           := $(BUILD_DIR)/SafeLock-$(VERSION).dmg
 
 ifeq ($(UNIVERSAL),1)

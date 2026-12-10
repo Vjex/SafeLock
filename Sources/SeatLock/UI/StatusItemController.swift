@@ -9,17 +9,20 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     private let settings: Settings
     private let openCalibration: () -> Void
     private let openSettings: () -> Void
+    private let checkForUpdates: () -> Void
     private let pauseChoices: [(title: String, seconds: TimeInterval?)] = [
         ("15 minutes", 15 * 60), ("1 hour", 60 * 60), ("Until next unlock", nil),
     ]
 
     init(coordinator: PresenceCoordinator, settings: Settings, eventLog: EventLog,
-         openCalibration: @escaping () -> Void, openSettings: @escaping () -> Void) {
+         openCalibration: @escaping () -> Void, openSettings: @escaping () -> Void,
+         checkForUpdates: @escaping () -> Void) {
         self.coordinator = coordinator
         self.settings = settings
         self.eventLog = eventLog
         self.openCalibration = openCalibration
         self.openSettings = openSettings
+        self.checkForUpdates = checkForUpdates
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         super.init()
         menu.delegate = self
@@ -149,6 +152,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         let settingsItem = action("Settings…", #selector(showSettings))
         settingsItem.keyEquivalent = ","
         menu.addItem(settingsItem)
+        menu.addItem(action("Check for Updates…", #selector(checkUpdates)))
         if CameraService.authorizationStatus == .denied || CameraService.authorizationStatus == .restricted {
             menu.addItem(action("Open Camera Privacy Settings…", #selector(openPrivacySettings)))
         }
@@ -247,6 +251,10 @@ final class StatusItemController: NSObject, NSMenuDelegate {
 
     @objc private func showSettings() {
         openSettings()
+    }
+
+    @objc private func checkUpdates() {
+        checkForUpdates()
     }
 
     @objc private func selectProfile(_ sender: NSMenuItem) {

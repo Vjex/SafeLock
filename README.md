@@ -6,7 +6,8 @@ Safe Lock is a small native macOS menu bar app. It uses the built-in camera to n
 nobody is sitting in front of the Mac and locks the screen within a few seconds. When you sit
 back down, you unlock as usual and it starts watching again.
 
-- Runs entirely on-device. No network code, no accounts, no frames saved — ever.
+- Runs entirely on-device. No accounts, no frames saved — ever. The only network request is the
+  update check: a small `update.json` from GitHub when the app opens.
 - Designed for battery: the camera is off while you type, the process is **completely idle
   (0 % CPU) while the Mac is locked**, and it adapts to AC / battery / Low Power Mode.
 - Does nothing risky to the Mac: no kernel extensions, no root, no system modifications.
@@ -62,6 +63,27 @@ build gets a new identity every time it's rebuilt, which re-prompts for camera a
 self-signed certificate keeps the identity stable. The first `codesign` may show a Keychain
 prompt — choose "Always Allow". If you have an Apple Development certificate, set
 `SIGN_IDENTITY` in the Makefile to it instead.
+
+### Updates (automatic check on every launch)
+
+Safe Lock reads `https://github.com/Vjex/SeatLock/releases/latest/download/update.json` each time
+it opens (and on reopen, at most every 10 min). Versions below `minimumVersion` get a **required**
+update (Update Now or Quit); otherwise a newer `latestVersion` is **optional** (Update Now / Later /
+Skip This Version). Update Now downloads the DMG, checks it is signed with the same certificate as
+the running app, replaces the app and restarts it. Menu bar → *Check for Updates…* checks on demand.
+
+**Download link that always gives the newest version:**
+https://github.com/Vjex/SeatLock/releases/latest/download/SafeLock.dmg
+
+Publishing a new version (public download page: https://github.com/Vjex/SeatLock/releases):
+
+```sh
+echo 0.5.1 > VERSION                       # bump, commit, push
+./scripts/publish-release.sh "• What changed"                    # optional update
+MINIMUM_VERSION=0.5.1 ./scripts/publish-release.sh "• Fix…"      # required for everyone below 0.5.1
+```
+
+Details: `docs/updates.md`.
 
 ### Sharing with other Macs
 
@@ -283,5 +305,7 @@ scripts/      make-cert.sh
 
 No frame is stored or transmitted. For Slack Guard, a face *fingerprint* (Apple Vision feature-print
 numbers, not an image) is kept in `~/Library/Application Support/SeatLock/owner-face-prints.data`;
-Settings → Slack Guard → *Forget My Face* deletes it. The app has no network code. The camera LED shows whenever
+Settings → Slack Guard → *Forget My Face* deletes it. The only network access is the update check
+(`update.json` from github.com/Vjex/SeatLock releases, plus the DMG if you choose to update); nothing
+about you or the camera is sent. The camera LED shows whenever
 the camera is active. Pause from the menu bar turns the camera off immediately.
