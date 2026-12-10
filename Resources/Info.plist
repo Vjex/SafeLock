@@ -11,7 +11,9 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>SeatLock</string>
+	<string>Safe Lock</string>
+	<key>CFBundleDisplayName</key>
+	<string>Safe Lock</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -25,7 +27,7 @@
 	<key>LSMultipleInstancesProhibited</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>SeatLock uses the camera to notice when you leave your seat so it can lock the Mac. Frames are analysed on-device and never stored.</string>
+	<string>Safe Lock uses the camera to check who is at the Mac (when Slack opens, or when you leave your seat) so it can lock it. Frames are analysed on-device and never stored.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>Personal use.</string>
 	<key>NSPrincipalClass</key>

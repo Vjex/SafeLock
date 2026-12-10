@@ -13,13 +13,13 @@ final class AutoLockNotifier {
         Bundle.main.bundleIdentifier != nil && Bundle.main.bundleURL.pathExtension == "app"
     }
 
-    func notifyAutoLock(at date: Date, window: TimeInterval) {
+    func notifyAutoLock(at date: Date, reason: String) {
         guard isAvailable else { return }
         let center = UNUserNotificationCenter.current()
         let deliver = { [formatter] in
             let content = UNMutableNotificationContent()
-            content.title = "SeatLock locked your Mac"
-            content.body = "At \(formatter.string(from: date)) — nobody detected for \(window.formattedSeconds)."
+            content.title = "Safe Lock locked your Mac"
+            content.body = "At \(formatter.string(from: date)) — \(reason)."
             let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
             center.add(request)
         }
@@ -33,11 +33,5 @@ final class AutoLockNotifier {
                 deliver()
             }
         }
-    }
-}
-
-private extension TimeInterval {
-    var formattedSeconds: String {
-        self == self.rounded() ? "\(Int(self)) s" : String(format: "%.1f s", self)
     }
 }

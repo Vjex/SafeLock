@@ -122,7 +122,7 @@ final class PresenceDetector {
         return abs(left.location.x - right.location.x) >= minimumShoulderWidth
     }
 
-    private static func lumaStatistics(_ pixelBuffer: CVPixelBuffer) -> (mean: Double, deviation: Double) {
+    static func lumaStatistics(_ pixelBuffer: CVPixelBuffer) -> (mean: Double, deviation: Double) {
         CVPixelBufferLockBaseAddress(pixelBuffer, .readOnly)
         defer { CVPixelBufferUnlockBaseAddress(pixelBuffer, .readOnly) }
         guard let baseAddress = CVPixelBufferGetBaseAddressOfPlane(pixelBuffer, 0) else { return (128, 64) }

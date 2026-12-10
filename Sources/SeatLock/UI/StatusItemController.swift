@@ -8,19 +8,18 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     private let eventLog: EventLog
     private let settings: Settings
     private let openCalibration: () -> Void
-
-    private let windowChoices: [(title: String, seconds: TimeInterval?)] = [
-        ("Profile default (2 s)", nil), ("1.5 s (fastest)", 1.5), ("4 s", 4), ("8 s (most forgiving)", 8),
-    ]
+    private let openSettings: () -> Void
     private let pauseChoices: [(title: String, seconds: TimeInterval?)] = [
         ("15 minutes", 15 * 60), ("1 hour", 60 * 60), ("Until next unlock", nil),
     ]
 
-    init(coordinator: PresenceCoordinator, settings: Settings, eventLog: EventLog, openCalibration: @escaping () -> Void) {
+    init(coordinator: PresenceCoordinator, settings: Settings, eventLog: EventLog,
+         openCalibration: @escaping () -> Void, openSettings: @escaping () -> Void) {
         self.coordinator = coordinator
         self.settings = settings
         self.eventLog = eventLog
         self.openCalibration = openCalibration
+        self.openSettings = openSettings
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         super.init()
         menu.delegate = self
@@ -41,7 +40,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             let image = NSImage(systemSymbolName: symbol, accessibilityDescription: tooltip)
             image?.isTemplate = true
             button.image = image
-            button.toolTip = "SeatLock — \(tooltip)"
+            button.toolTip = "Safe Lock — \(tooltip)"
         }
         let title = settings.showStatusText ? label : ""
         if button.title != title {
@@ -56,6 +55,14 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             return ("eye", "Idle", "Idle")
         case let .cooldown(until):
             return ("hourglass", "Cooldown after unlock", "Ready in \(Self.seconds(until - now))")
+        case .watching where coordinator.isWatchingSlackContinuously:
+            return ("eye.fill", "Slack Guard: checking continuously while Slack is open", "Guarding Slack")
+        case .watching where coordinator.resolvedProfile == .slackGuard:
+            return coordinator.faceIdentity.isEnrolled
+                ? ("lock.shield", "Slack Guard: checks the face whenever Slack opens", "Slack Guard")
+                : ("exclamationmark.triangle", "Slack Guard: register your face in Settings first", "Setup needed")
+        case .watching where coordinator.resolvedProfile == .inputOnly:
+            return ("keyboard", "Keyboard Only: locks after no input (camera never used)", "Keyboard")
         case .watching:
             return coordinator.cameraRunning
                 ? ("eye.fill", "Watching (camera on)", "Watching")
@@ -64,6 +71,8 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             return ("lock.open.fill", "Locking soon", "Locking in \(Self.seconds(until - now))")
         case .locking:
             return ("lock.fill", "Locking", "Locking…")
+        case .paused where coordinator.pausedBySchedule:
+            return ("moon.zzz", "Outside active hours (\(settings.schedule.summary))", "Off till \(settings.schedule.startText)")
         case let .paused(until):
             if let until {
                 return ("pause.circle", "Paused", "Paused \(Self.duration(until - now))")
@@ -116,9 +125,11 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         let (_, tooltip, _) = iconDescription()
         let power = coordinator.powerMonitor.snapshot
         menu.addItem(disabled("\(tooltip) · \(coordinator.resolvedProfile.title) · \(power.summary)"))
+        menu.addItem(disabled("Active hours: \(settings.schedule.summary)"))
         menu.addItem(.separator())
 
-        menu.addItem(action(coordinator.isPaused ? "Resume" : "Pause", #selector(togglePause)))
+        let resumeTitle = coordinator.pausedBySchedule ? "Start Now (outside active hours)" : "Resume"
+        menu.addItem(action(coordinator.isPaused ? resumeTitle : "Pause", #selector(togglePause)))
         let pauseMenu = NSMenu()
         for (index, choice) in pauseChoices.enumerated() {
             let item = action(choice.title, #selector(pauseFor(_:)))
@@ -129,61 +140,34 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         menu.addItem(action("Lock Now", #selector(lockNow)))
         menu.addItem(.separator())
 
-        menu.addItem(action("Calibrate Camera…", #selector(calibrate)))
-        menu.addItem(submenu("Camera", cameraMenu()))
-        menu.addItem(submenu("Profile", profileMenu()))
-        menu.addItem(submenu("Absence Window", windowMenu()))
-        let bodyItem = action("Body Without Face Counts as Present", #selector(toggleBodyCountsAsPresent))
-        bodyItem.state = settings.bodyCountsAsPresent ? .on : .off
-        menu.addItem(bodyItem)
+        menu.addItem(submenu("Mode", profileMenu()))
+        menu.addItem(action("Set Up Camera & Face…", #selector(calibrate)))
         menu.addItem(submenu("Pause While Frontmost", pauseAppsMenu()))
         menu.addItem(submenu("Recent Events", eventsMenu()))
         menu.addItem(.separator())
 
-        let statusTextItem = action("Show Status Text in Menu Bar", #selector(toggleStatusText))
-        statusTextItem.state = settings.showStatusText ? .on : .off
-        menu.addItem(statusTextItem)
-        let launchItem = action("Launch at Login", #selector(toggleLaunchAtLogin))
-        launchItem.state = LaunchAtLogin.isEnabled ? .on : .off
-        menu.addItem(launchItem)
+        let settingsItem = action("Settings…", #selector(showSettings))
+        settingsItem.keyEquivalent = ","
+        menu.addItem(settingsItem)
         if CameraService.authorizationStatus == .denied || CameraService.authorizationStatus == .restricted {
             menu.addItem(action("Open Camera Privacy Settings…", #selector(openPrivacySettings)))
         }
-        menu.addItem(action("Quit SeatLock", #selector(quit)))
-    }
-
-    private func cameraMenu() -> NSMenu {
-        let submenu = NSMenu()
-        let automatic = action("Automatic (built-in preferred)", #selector(selectCamera(_:)))
-        automatic.representedObject = nil
-        automatic.state = settings.pinnedCameraID == nil ? .on : .off
-        submenu.addItem(automatic)
-        for camera in CameraService.availableCameras() {
-            let item = action(camera.isContinuity ? "\(camera.name) (Continuity)" : camera.name, #selector(selectCamera(_:)))
-            item.representedObject = camera.uniqueID
-            item.state = settings.pinnedCameraID == camera.uniqueID ? .on : .off
-            submenu.addItem(item)
-        }
-        return submenu
+        menu.addItem(action("Quit Safe Lock", #selector(quit)))
     }
 
     private func profileMenu() -> NSMenu {
         let submenu = NSMenu()
         for kind in ProfileKind.allCases {
+            if let groupHeading = kind.groupHeading {
+                if submenu.numberOfItems > 0 {
+                    submenu.addItem(.separator())
+                }
+                submenu.addItem(disabled(groupHeading))
+            }
             let item = action(kind.title, #selector(selectProfile(_:)))
+            item.indentationLevel = 1
             item.representedObject = kind.rawValue
             item.state = settings.profileKind == kind ? .on : .off
-            submenu.addItem(item)
-        }
-        return submenu
-    }
-
-    private func windowMenu() -> NSMenu {
-        let submenu = NSMenu()
-        for (index, choice) in windowChoices.enumerated() {
-            let item = action(choice.title, #selector(selectWindow(_:)))
-            item.tag = index
-            item.state = settings.windowOverride == choice.seconds ? .on : .off
             submenu.addItem(item)
         }
         return submenu
@@ -261,8 +245,8 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         openCalibration()
     }
 
-    @objc private func selectCamera(_ sender: NSMenuItem) {
-        coordinator.selectCamera(uniqueID: sender.representedObject as? String)
+    @objc private func showSettings() {
+        openSettings()
     }
 
     @objc private func selectProfile(_ sender: NSMenuItem) {
@@ -270,26 +254,9 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         coordinator.selectProfile(kind)
     }
 
-    @objc private func selectWindow(_ sender: NSMenuItem) {
-        coordinator.selectWindowOverride(windowChoices[sender.tag].seconds)
-    }
-
-    @objc private func toggleBodyCountsAsPresent() {
-        coordinator.toggleBodyCountsAsPresent()
-    }
-
     @objc private func togglePauseApp(_ sender: NSMenuItem) {
         guard let bundleID = sender.representedObject as? String else { return }
         coordinator.togglePauseApplication(bundleID: bundleID)
-    }
-
-    @objc private func toggleStatusText() {
-        settings.showStatusText.toggle()
-        refresh()
-    }
-
-    @objc private func toggleLaunchAtLogin() {
-        LaunchAtLogin.setEnabled(!LaunchAtLogin.isEnabled, eventLog: eventLog)
     }
 
     @objc private func openPrivacySettings() {

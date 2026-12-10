@@ -10,6 +10,8 @@ struct PresenceConfiguration: Equatable {
     var cameraAlwaysOn: Bool
     var cameraOffAfterContinuousInput: TimeInterval
     var inputContinuityGap: TimeInterval
+    var cameraEnabled = true
+    var locksOnAbsence = true
 
     var minimumSamples: Int {
         max(2, Int(Double(framesPerSecond) * window * 0.5))
@@ -158,7 +160,11 @@ struct PresenceStateMachine {
             configuration = newConfiguration
             samples.removeAll()
             cancelCountdownIfNeeded(effects: &effects)
-            effects.append(.log("Profile: \(newConfiguration.framesPerSecond) fps, window \(newConfiguration.window) s, always-on \(newConfiguration.cameraAlwaysOn)"))
+            effects.append(.log(!newConfiguration.locksOnAbsence
+                ? "Profile: Slack Guard, no lock on absence"
+                : newConfiguration.cameraEnabled
+                ? "Profile: \(newConfiguration.framesPerSecond) fps, window \(newConfiguration.window) s, always-on \(newConfiguration.cameraAlwaysOn)"
+                : "Profile: keyboard only, lock after \(Int(newConfiguration.window)) s without input"))
         }
         reconcileCamera(effects: &effects)
         return effects
@@ -189,6 +195,14 @@ struct PresenceStateMachine {
                 effects.append(.log("Pause ended"))
             }
         case .watching:
+            if !configuration.cameraEnabled {
+                if configuration.locksOnAbsence, idleSeconds >= configuration.window {
+                    phase = .countdown(until: now + configuration.countdown)
+                    effects.append(.showCountdown(configuration.countdown))
+                    effects.append(.log("No input for \(Int(configuration.window)) s, countdown"))
+                }
+                break
+            }
             if inputPresent {
                 samples.append((now, true))
             }
@@ -200,7 +214,9 @@ struct PresenceStateMachine {
                 phase = .locking
                 effects.append(.hideCountdown)
                 effects.append(.lock)
-                effects.append(.log("Locking: nobody detected for \(configuration.window) s"))
+                effects.append(.log(configuration.cameraEnabled
+                    ? "Locking: nobody detected for \(configuration.window) s"
+                    : "Locking: no input for \(Int(configuration.window)) s"))
             }
         case .idle, .locking, .paused(nil), .degraded:
             break
@@ -257,6 +273,7 @@ struct PresenceStateMachine {
     }
 
     private func desiredCamera() -> Bool {
+        guard configuration.cameraEnabled else { return false }
         switch phase {
         case .watching, .countdown:
             break

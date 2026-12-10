@@ -1,8 +1,8 @@
-# SeatLock
+# Safe Lock
 
-**Locks your Mac the moment you leave your seat.**
+**Locks your Mac the moment you leave your seat — or the moment someone else opens your Slack.**
 
-SeatLock is a small native macOS menu bar app. It uses the built-in camera to notice when
+Safe Lock is a small native macOS menu bar app. It uses the built-in camera to notice when
 nobody is sitting in front of the Mac and locks the screen within a few seconds. When you sit
 back down, you unlock as usual and it starts watching again.
 
@@ -42,12 +42,12 @@ Time from standing up to locked screen: **about 4 s on AC, about 5–6 s on batt
 - macOS 14 Sonoma or newer, a Mac with a camera (built-in, USB webcam, or iPhone Continuity Camera)
 - To build from source: Xcode 16 / Swift 6 command line tools
 - System Settings → Lock Screen → *Require password after screen saver begins or display is
-  turned off* should be **Immediately** (SeatLock checks this at launch and warns if not)
+  turned off* should be **Immediately** (Safe Lock checks this at launch and warns if not)
 
 ## Install
 
 ```sh
-git clone <this repo> && cd SeatLock
+git clone <this repo> && cd Safe Lock
 ./scripts/make-cert.sh     # once: creates a local "SeatLock Dev" signing certificate
 make install               # builds, signs, copies to /Applications and launches
 ```
@@ -63,13 +63,24 @@ self-signed certificate keeps the identity stable. The first `codesign` may show
 prompt — choose "Always Allow". If you have an Apple Development certificate, set
 `SIGN_IDENTITY` in the Makefile to it instead.
 
+### Sharing with other Macs
+
+```sh
+make dmg                   # universal (Apple Silicon + Intel) build → build/SafeLock-<version>.dmg
+make dmg VERSION=0.2.0
+```
+
+Send the `.dmg`. It holds the app, an Applications shortcut, and a *Read Me First.txt* explaining
+the one-time Gatekeeper step. The app is not notarized, so recipients must approve it once.
+Details in `docs/distribution.md`.
+
 ---
 
 ## Using it
 
 ### The menu bar item
 
-SeatLock lives just left of the clock / Control Center. It shows an icon **and a live label**
+Safe Lock lives just left of the clock / Control Center. It shows an icon **and a live label**
 so you always know what the background process is doing:
 
 | Label | Icon | What's happening |
@@ -99,45 +110,67 @@ On AC power you'll mostly see `Watching`; on battery you'll see `Typing` while w
 
 | Item | What it does |
 |---|---|
-| Pause / Resume | Toggle. Same as left-click. |
+| Pause / Resume | Toggle. Same as left-click. Outside active hours it reads *Start Now* and runs until the next start/end time. |
 | Pause for ▸ 15 min / 1 h / Until next unlock | Timed pause. The label shows time remaining. |
 | Lock Now | Locks immediately. |
-| Calibrate Camera… | Live preview with detection boxes. See below. |
-| Camera ▸ | Pick which camera to use. Default: the built-in one. iPhone Continuity Camera is listed but never chosen automatically. |
-| Profile ▸ | Auto (recommended) / Always-on / Gated / Saver. See *Power* below. |
-| Absence Window ▸ | How long your face must be missing before the countdown: profile default (2 s) / 1.5 s / 4 s / 8 s. Raise it if you get false locks. |
-| Body Without Face Counts as Present | Off by default: standing up next to the desk locks, because only a **face** counts. Turn on if you often read your phone or turn away for long — then an upper body is enough to count as present (standing by the desk will no longer lock). |
-| Pause While Frontmost ▸ | Adds the app that was in front when you opened the menu (e.g. Keynote). SeatLock pauses whenever that app is frontmost — for presentations and screen sharing. |
+| Mode ▸ | Quick switch between the 7 modes (see *Modes* below). |
+| Set Up Camera & Face… | Guided setup: register your face (Slack Guard) and save your seat position (camera modes). |
+| Pause While Frontmost ▸ | Adds the app that was in front when you opened the menu (e.g. Keynote). Safe Lock pauses whenever that app is frontmost. |
 | Recent Events ▸ | The last 20 things it did, with timestamps. First place to look if something surprised you. |
-| Show Status Text in Menu Bar | Turn the label off for an icon-only item. |
-| Launch at Login | Start automatically. Also visible in System Settings → Login Items. |
-| Open Camera Privacy Settings… | Only shown if camera permission was denied. |
-| Quit SeatLock | |
+| Settings… (⌘,) | Slack Guard, Modes, Schedule, Camera, General. |
+| Quit Safe Lock | |
+
+### Settings window
+
+| Tab | What's there |
+|---|---|
+| Slack Guard | On/off state, *Keep checking while Slack is open* (off by default), face registration status, *Register / Update My Face…*, *Test Now*, *Forget My Face*, strictness. |
+| Modes | Grouped: 🛡️ Protect Slack only / 🚶 Auto Lock (lock by itself when you leave). The 7 modes with power use and lock speed, *Keyboard Only locks after* (1–15 min), *Absence window* for camera modes. |
+| Schedule | *Always (24×7)* or *Only during these hours* (default **10:00 AM – 7:00 PM**, overnight ranges allowed). Outside the hours Safe Lock sleeps: camera off, no auto-lock. |
+| Camera | Which camera, *Body without face counts as present*, *Set Up Camera & Face…*. |
+| General | Launch at login (**on by default**: turned on once at first launch from Applications; stays off if you turn it off), status text in the menu bar, welcome banner at launch, *Show Welcome Banner Now*. |
+
+### Slack Guard (default mode)
+
+Does **not** lock when you leave. Instead, whenever the Slack desktop app comes to the front — or
+someone starts typing in Slack after 30 s with no input — the camera turns on for a moment and
+compares the face with yours. A different face (two frames in a row), or no face within ~4 s,
+locks the Mac instantly. Too dark / camera covered never locks.
+
+> ⚠️ **Gap:** if you leave with Slack already in front and someone just reads it, Slack Guard does
+> **not** lock. Turn on Settings → Slack Guard → *Keep checking while Slack is open* (camera stays
+> on while Slack is in front; locks on another face or nobody for 8 s), or use an Auto Lock mode.
+ Register your face once in the
+setup window (Step 1) or Settings → Slack Guard, then use *Test Now*. Details:
+`docs/slack-guard.md`.
 
 ### Calibrate (do this once)
 
 Lid angle, how far you sit, and whether you slouch all change how big your face and body
-appear. Calibration records that so SeatLock knows what "you, present" looks like.
+appear. Calibration records that so Safe Lock knows what "you, present" looks like.
 
-1. Right-click → **Calibrate Camera…**
-2. Sit the way you normally do. Wait for the green boxes to appear around your face / body.
-3. Click **Save Seated Position**.
-4. Optional: stand up at your desk, wait for boxes, click **Save Standing Position** (so standing
-   to stretch doesn't count as leaving).
-5. Click **Done**.
+1. Right-click → **Set Up Camera & Face…** (opens automatically on first launch)
+2. **Step 1 — Register your face** (Slack Guard): look at the screen, click **Start**, slowly turn
+   your head a little left and right until the bar fills.
+3. **Step 2 — Seat positions** (Auto Lock modes only): save **2–3 seated positions** for better
+   readings — sit normally → **Save Seated Position**, lean back a little → save again, lean
+   forward → save again (wait for the green box each time; the window tells you the next pose).
+   Optional: stand next to the desk → **Save Standing (optional)**. Positions are kept and added
+   to on later visits; **Clear All** starts over.
+4. Click **Done**.
 
 If the status says "Nothing detected", tilt the lid until your head and shoulders are in view.
 Re-run calibration if you move the Mac to a different desk or change the lid angle a lot.
 
-### Turn Reactions off for SeatLock (do this once — saves real battery)
+### Turn Reactions off for Safe Lock (do this once — saves real battery)
 
 macOS Sonoma runs its "Reactions" hand-gesture detector inside **every** app that uses the
-camera, at the camera's full frame rate. SeatLock can't opt out by code, but you can:
+camera, at the camera's full frame rate. Safe Lock can't opt out by code, but you can:
 
-1. While SeatLock is `Watching`, click the **green camera icon** in the menu bar.
-2. Under SeatLock → Video Effects, turn **Reactions** off.
+1. While Safe Lock is `Watching`, click the **green camera icon** in the menu bar.
+2. Under Safe Lock → Video Effects, turn **Reactions** off.
 
-macOS remembers this per app. Without it, the hand-gesture detector is most of SeatLock's CPU
+macOS remembers this per app. Without it, the hand-gesture detector is most of Safe Lock's CPU
 use while watching.
 
 ### After an auto-lock
@@ -168,22 +201,26 @@ Breakdown of the `Watching` cost, measured by switching parts off:
 | Component | CPU |
 |---|---|
 | Just having the camera session open: frame delivery at the camera's 15 fps hardware minimum **plus macOS's own Reactions / gesture pipeline injected into the process** | 12–14 % |
-| SeatLock's actual detection (Vision, 3 fps, dropping to 1 fps once you're steadily present) | +0–4 % |
+| Safe Lock's actual detection (Vision, 3 fps, dropping to 1 fps once you're steadily present) | +0–4 % |
 
-So most of the watching cost is the system's, not SeatLock's; turning Reactions off (above)
+So most of the watching cost is the system's, not Safe Lock's; turning Reactions off (above)
 is the biggest saving. The rest is addressed by not having the camera on when it isn't needed,
 which is what the profiles do.
 
-### Profiles (Auto picks for you)
+### Modes
 
-| Profile | Chosen when | Camera | Detection rate | Lock after standing up |
-|---|---|---|---|---|
-| **Always-on** | On AC power | always on while unlocked | 3 fps → 2 fps when stable | ≈ 4 s |
-| **Gated** | On battery | on only after 2 s without input | 3 fps → 2 fps | ≈ 5–6 s |
-| **Saver** | Low Power Mode, battery < 20 %, or Mac running hot | on only after 10 s without input | 1 fps | ≈ 15 s |
+| Mode | Camera | Locks after you leave | Power |
+|---|---|---|---|
+| **Slack Guard** (default) | off; on for ~2–4 s when Slack comes to the front | does not lock on leaving; locks instantly if someone else opens Slack | almost none |
+| **Auto Lock (smart)** | picks Performance / Balanced / Saver / Ultra Saver from power state | depends | adapts |
+| **Performance** | always on while unlocked | ≈ 4 s | high |
+| **Balanced** | on after 2 s without input | ≈ 5–6 s | medium |
+| **Saver** | on after 10 s without input, 1 fps | ≈ 15 s | low |
+| **Ultra Saver** | on after 30 s without input, 1 fps | ≈ 40 s | very low |
+| **Keyboard Only** | never | after 1–15 min without keyboard/mouse input (default 2 min) | almost none |
 
-Switching is automatic and instant — plug in or unplug and the label/behaviour changes without
-a restart. Override under Profile ▸ if you want, e.g., Always-on on battery.
+Auto: Performance on AC, Balanced on battery, Saver in Low Power Mode / under 20 % / running hot,
+Ultra Saver under 10 %. Switching is instant, no restart. Details: `docs/modes-and-schedule.md`.
 
 ### What it never does
 
@@ -192,7 +229,7 @@ a restart. Override under Profile ▸ if you want, e.g., Always-on on battery.
 - Run while the screen is locked, the Mac is asleep, the screensaver is on, or another user is
   logged in via Fast User Switching.
 - Lock while it can't see properly (dark, covered, no camera) — it fails safe to "no auto-lock".
-- Install anything outside `/Applications/SeatLock.app` and a Login Item you control.
+- Install anything outside `/Applications/Safe Lock.app` and a Login Item you control.
 
 ---
 
@@ -244,5 +281,7 @@ scripts/      make-cert.sh
 
 ## Privacy
 
-No frame is stored or transmitted. The app has no network code. The camera LED shows whenever
+No frame is stored or transmitted. For Slack Guard, a face *fingerprint* (Apple Vision feature-print
+numbers, not an image) is kept in `~/Library/Application Support/SeatLock/owner-face-prints.data`;
+Settings → Slack Guard → *Forget My Face* deletes it. The app has no network code. The camera LED shows whenever
 the camera is active. Pause from the menu bar turns the camera off immediately.
