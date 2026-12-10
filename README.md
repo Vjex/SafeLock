@@ -1,17 +1,60 @@
 # Safe Lock
 
-**Locks your Mac the moment you leave your seat — or the moment someone else opens your Slack.**
+**Your Mac just got a bodyguard.** Safe Lock locks your Mac the moment someone else opens your
+Slack — or, if you like, the moment you walk away from your desk.
 
-Safe Lock is a small native macOS menu bar app. It uses the built-in camera to notice when
-nobody is sitting in front of the Mac and locks the screen within a few seconds. When you sit
-back down, you unlock as usual and it starts watching again.
+[![Download Safe Lock](https://img.shields.io/badge/Download-Safe%20Lock%20for%20macOS-2ea44f?style=for-the-badge&logo=apple)](https://github.com/Vjex/SafeLock/releases/latest/download/SafeLock.dmg)
+[![Latest release](https://img.shields.io/github/v/release/Vjex/SafeLock?style=for-the-badge)](https://github.com/Vjex/SafeLock/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
+![macOS 14+](https://img.shields.io/badge/macOS-14%2B-black?style=for-the-badge)
 
-- Runs entirely on-device. No accounts, no frames saved — ever. The only network request is the
-  update check: a small `update.json` from GitHub when the app opens.
-- Designed for battery: the camera is off while you type, the process is **completely idle
-  (0 % CPU) while the Mac is locked**, and it adapts to AC / battery / Low Power Mode.
-- Does nothing risky to the Mac: no kernel extensions, no root, no system modifications.
-  Uninstall = drag the app to the Trash.
+<p align="center"><img src="Resources/welcome.gif" width="600" alt="A colleague opens Slack on your Mac and Safe Lock locks it instantly"></p>
+
+- 🛡️ **Slack Guard (default):** whenever Slack comes to the front, the camera checks for a second
+  that it's really you. Someone else? Instant lock. Nobody posts "Drinks are on me! 🎉" from your
+  account again.
+- 🚶 **Auto Lock modes:** lock automatically when you leave your seat, with 6 speeds from
+  *Performance* to *Keyboard Only* (no camera at all) to match your battery.
+- ⏰ **Office hours:** on 10 AM – 7 PM by default (or 24×7). After hours the camera rests.
+- 🔒 **Private by design:** everything runs on your Mac. No photos or videos are ever saved, no
+  accounts, no tracking. Your face is kept only as a numeric fingerprint, on your Mac.
+- 🔄 **Updates itself:** checks for a new version on every launch, one click to update.
+- 🆓 **Free and open source** (MIT). Menu bar only, no Dock icon, ~1 MB.
+
+## Download and install
+
+1. **[Download SafeLock.dmg](https://github.com/Vjex/SafeLock/releases/latest/download/SafeLock.dmg)**
+   (always the newest version).
+2. Open it and drag **Safe Lock** into **Applications**, then open it.
+3. macOS will say it "cannot verify" the app. Go to **System Settings → Privacy & Security**,
+   scroll down and click **Open Anyway** (on macOS 14 you can also Control-click the app → Open).
+4. Allow camera access, then in the setup window click **Start** to register your face.
+
+> **Why does macOS warn?** Removing that warning requires a paid Apple Developer membership
+> ($99/year). Safe Lock is a free hobby project and we want to keep it free for everyone, so it is
+> signed with our own certificate instead of Apple's. The full source is right here — read it, or
+> build it yourself (see *Build from source* below). You only approve it once; updates install
+> without the warning.
+
+Needs macOS 14 Sonoma or newer and a Mac with a camera.
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/images/welcome-banner.png" width="420" alt="Welcome window">
+  <img src="docs/images/settings-slack-guard.png" width="420" alt="Slack Guard settings">
+</p>
+<p align="center">
+  <img src="docs/images/settings-modes.png" width="420" alt="Modes: Slack Guard and Auto Lock">
+  <img src="docs/images/settings-schedule.png" width="420" alt="Office hours schedule">
+</p>
+<p align="center">
+  <img src="docs/images/update-available.png" width="420" alt="One-click update">
+</p>
+
+*Safe Lock is an independent project and is not affiliated with, endorsed by, or sponsored by
+Slack Technologies or Salesforce. "Slack" is a trademark of its owner, used here only to describe
+which app Slack Guard watches.*
 
 ---
 
@@ -45,7 +88,7 @@ Time from standing up to locked screen: **about 4 s on AC, about 5–6 s on batt
 - System Settings → Lock Screen → *Require password after screen saver begins or display is
   turned off* should be **Immediately** (Safe Lock checks this at launch and warns if not)
 
-## Install
+## Build from source
 
 ```sh
 git clone https://github.com/Vjex/SafeLock.git && cd SafeLock
