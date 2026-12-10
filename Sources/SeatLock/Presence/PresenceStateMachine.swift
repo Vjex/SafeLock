@@ -61,6 +61,7 @@ enum PresenceEvent: Equatable {
     case cameraRecovered(now: TimeInterval)
     case screenLocked
     case screenUnlocked(now: TimeInterval)
+    case launched(now: TimeInterval)
     case pause(until: TimeInterval?)
     case resume(now: TimeInterval)
     case lockFailed(now: TimeInterval)
@@ -87,6 +88,7 @@ struct PresenceStateMachine {
     private var lastIdleSeconds: TimeInterval = 0
 
     static let recoveryCooldown: TimeInterval = 2
+    static let launchCooldown: TimeInterval = 2
 
     init(configuration: PresenceConfiguration) {
         self.configuration = configuration
@@ -136,6 +138,11 @@ struct PresenceStateMachine {
             }
             samples.removeAll()
             effects.append(.log("Screen locked, going idle"))
+        case let .launched(now):
+            if case .idle = phase {
+                phase = .cooldown(until: now + Self.launchCooldown)
+                effects.append(.log("Launched, ready in \(Int(Self.launchCooldown)) s"))
+            }
         case let .screenUnlocked(now):
             if case .idle = phase {
                 phase = .cooldown(until: now + configuration.cooldown)

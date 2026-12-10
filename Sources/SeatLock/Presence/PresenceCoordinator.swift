@@ -144,7 +144,7 @@ final class PresenceCoordinator {
         systemEvents.start()
         eventLog.record("Started · \(powerMonitor.snapshot.summary) · profile \(resolvedProfile.title) · active hours \(settings.schedule.summary)")
         if !LockController.isScreenLocked {
-            send(.screenUnlocked(now: Clock.now()))
+            send(.launched(now: Clock.now()))
         }
         evaluateSchedule()
     }
