@@ -7,6 +7,7 @@ Slack — or, if you like, the moment you walk away from your desk.
 [![Latest release](https://img.shields.io/github/v/release/Vjex/SafeLock?style=for-the-badge)](https://github.com/Vjex/SafeLock/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-black?style=for-the-badge)
+[![Featured in awesome-mac](https://img.shields.io/badge/Featured%20in-awesome--mac-fc60a8?style=for-the-badge&logo=awesomelists&logoColor=white)](https://github.com/jaywcjlove/awesome-mac#security-tools)
 
 <p align="center"><img src="Resources/welcome.gif" width="600" alt="A colleague opens Slack on your Mac and Safe Lock locks it instantly"></p>
 
@@ -20,6 +21,7 @@ Slack — or, if you like, the moment you walk away from your desk.
   accounts, no tracking. Your face is kept only as a numeric fingerprint, on your Mac.
 - 🔄 **Updates itself:** checks for a new version on every launch, one click to update.
 - 🆓 **Free and open source** (MIT). Menu bar only, no Dock icon, ~1 MB.
+- ⭐ **Featured in [awesome-mac](https://github.com/jaywcjlove/awesome-mac#security-tools)** (Security Tools).
 
 ## Download and install
 
